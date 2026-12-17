@@ -1,0 +1,10 @@
+fastapi==0.168.1
+uvicorn==0.58.0
+pydantic[email]==2.14.4
+pydantic-settings==2.9.1
+SQLAlchemy==2.0.40
+psycopg[binary]==3.2.9
+alembic==1.15.2
+databricks-sdk==0.178.0
+httpx==0.28.1
+certifi==2026.11.20

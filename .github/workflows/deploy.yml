@@ -1,0 +1,29 @@
+name: Authorized Databricks deployment
+on:
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: databricks-dev
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+      DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+      BUNDLE_VAR_workspace_host: ${{ secrets.DATABRICKS_HOST }}
+      BUNDLE_VAR_app_name: ${{ vars.APP_NAME }}
+      BUNDLE_VAR_pg_host: ${{ vars.PGHOST }}
+      BUNDLE_VAR_pg_database: ${{ vars.PGDATABASE }}
+      BUNDLE_VAR_pg_user: ${{ vars.PGUSER }}
+      BUNDLE_VAR_endpoint_name: ${{ vars.ENDPOINT_NAME }}
+      BUNDLE_VAR_branch_name: ${{ vars.BRANCH_NAME }}
+      BUNDLE_VAR_database_resource: ${{ vars.DATABASE_RESOURCE }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: databricks/setup-cli@main
+      - run: npm ci --prefix frontend && npm run build --prefix frontend && python scripts/package_app.py
+      - run: databricks bundle validate -t dev
+      - run: databricks bundle deploy -t dev
+      - run: databricks bundle run matchmaker -t dev

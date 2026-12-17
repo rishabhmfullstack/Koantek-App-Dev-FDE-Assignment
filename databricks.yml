@@ -1,0 +1,74 @@
+bundle:
+  name: koantek-matchmaker
+variables:
+  workspace_host:
+    description: Trusted HTTPS workspace URL used to validate user tokens
+  app_name:
+    description: Unique workspace app name
+    default: koantek-matchmaker-dev
+  pg_host:
+    description: Lakebase hostname from Connect dialog
+  pg_database:
+    default: databricks_postgres
+  pg_user:
+    description: App service principal client ID (or initial migration user when running migrations locally)
+  endpoint_name:
+    description: projects/PROJECT/branches/BRANCH/endpoints/ENDPOINT
+  branch_name:
+    description: projects/PROJECT/branches/BRANCH
+  database_resource:
+    description: projects/PROJECT/branches/BRANCH/databases/DATABASE_ID
+resources:
+  apps:
+    matchmaker:
+      name: ${var.app_name}
+      description: Consultant skill discovery and asynchronous collaboration
+      source_code_path: ./deploy/app
+      forward_user_access_token: true
+      user_api_scopes: []
+      resources:
+        - name: lakebase-db
+          postgres:
+            branch: ${var.branch_name}
+            database: ${var.database_resource}
+            permission: CAN_CONNECT_AND_CREATE
+      config:
+        command: ['python', 'scripts/start.py']
+        env:
+          - name: DATABRICKS_HOST
+            value: ${var.workspace_host}
+          - name: APP_ENV
+            value: databricks
+          - name: AUTH_MODE
+            value: databricks
+          - name: DB_MODE
+            value: lakebase
+          - name: PGHOST
+            value: ${var.pg_host}
+          - name: PGDATABASE
+            value: ${var.pg_database}
+          - name: PGUSER
+            value: ${var.pg_user}
+          - name: ENDPOINT_NAME
+            value: ${var.endpoint_name}
+          - name: CORS_ORIGINS
+            value: '[]'
+sync:
+  include:
+    - deploy/app/**
+  exclude:
+    - .venv/**
+    - frontend/node_modules/**
+    - frontend/e2e/**
+    - frontend/test-results/**
+    - frontend/playwright-report/**
+    - backend/tests/**
+    - artifacts/**
+    - '*.pdf'
+    - '*.md'
+    - .env
+    - .github/**
+targets:
+  dev:
+    default: true
+    mode: development

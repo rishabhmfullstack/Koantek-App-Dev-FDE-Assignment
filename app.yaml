@@ -1,0 +1,11 @@
+command: ['python', 'scripts/start.py']
+env:
+  - name: APP_ENV
+    value: databricks
+  - name: AUTH_MODE
+    value: databricks
+  - name: DB_MODE
+    value: lakebase
+health_check:
+  path: /ready
+  timeout_seconds: 300

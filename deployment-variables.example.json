@@ -1,0 +1,10 @@
+{
+  "workspace_host": "https://YOUR_WORKSPACE.cloud.databricks.com",
+  "app_name": "koantek-matchmaker-dev",
+  "pg_host": "YOUR_LAKEBASE_HOST",
+  "pg_database": "databricks_postgres",
+  "pg_user": "APP_SERVICE_PRINCIPAL_CLIENT_ID",
+  "endpoint_name": "projects/PROJECT/branches/BRANCH/endpoints/ENDPOINT",
+  "branch_name": "projects/PROJECT/branches/BRANCH",
+  "database_resource": "projects/PROJECT/branches/BRANCH/databases/DATABASE_ID"
+}

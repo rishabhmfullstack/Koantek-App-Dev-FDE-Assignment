@@ -1,0 +1,52 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+!**/.env.example
+.databricks/
+.databrickscfg
+.aws/
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local tooling and editor configuration
+.*/
+!/.github/
+.local/
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Python environments, caches, and test output
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# JavaScript dependencies and generated output
+node_modules/
+frontend/dist/
+frontend/playwright-report/
+frontend/test-results/
+*.tsbuildinfo
+
+# Generated runtime package and verification artifacts
+/deploy/
+/artifacts/
+*.log
+
+# Original supplied assessment; retained locally
+/App Dev FDE Assignment*.pdf

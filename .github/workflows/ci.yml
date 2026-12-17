@@ -1,0 +1,46 @@
+name: Quality checks
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: koantek
+          POSTGRES_PASSWORD: test-only
+          POSTGRES_DB: koantek_test
+        ports: ['5435:5432']
+        options: --health-cmd "pg_isready -U koantek" --health-interval 5s --health-retries 10
+    env:
+      APP_ENV: test
+      DATABASE_URL: postgresql+psycopg://koantek:test-only@127.0.0.1:5435/koantek_test
+      TEST_DATABASE_URL: postgresql+psycopg://koantek:test-only@127.0.0.1:5435/koantek_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: python -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+      - run: .venv/bin/ruff check backend migrations scripts
+      - run: .venv/bin/alembic upgrade head && .venv/bin/alembic check
+      - run: mkdir -p artifacts && .venv/bin/pytest --cov=backend/app --cov-fail-under=80 --junitxml=artifacts/backend-junit.xml
+      - run: npm ci --prefix frontend
+      - run: npm run lint --prefix frontend && npm run typecheck --prefix frontend && npm run test --prefix frontend && npm run build --prefix frontend
+      - run: cd frontend && npx playwright install --with-deps chromium && npm run e2e
+      - run: .venv/bin/python scripts/package_app.py
+      - uses: databricks/setup-cli@main
+      - run: /bin/bash scripts/check-bundle-schema.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verification
+          path: |
+            artifacts/
+            frontend/playwright-report/
+            frontend/test-results/

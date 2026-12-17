@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: koantek
+      POSTGRES_PASSWORD: local-only
+      POSTGRES_DB: koantek
+    ports: ["127.0.0.1:5434:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U koantek"]
+      interval: 3s
+      retries: 20
+  test-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: koantek
+      POSTGRES_PASSWORD: test-only
+      POSTGRES_DB: koantek_test
+    ports: ["127.0.0.1:5435:5432"]
+    tmpfs: [/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U koantek"]
+      interval: 3s
+      retries: 20
+  app:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      APP_ENV: local
+      AUTH_MODE: dev
+      DATABASE_URL: postgresql+psycopg://koantek:local-only@db:5432/koantek
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["sh", "-c", "alembic upgrade head && python -m backend.app.seed && python scripts/start.py"]
+volumes:
+  pgdata:
